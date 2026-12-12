@@ -5,337 +5,529 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Voice Recording – Academic Research</title>
+
 <style>
-body{font-family:Arial;background:#f4f6f9;color:#202124;margin:0;padding:20px}
-main{max-width:720px;margin:auto}
-.card{background:white;padding:20px;margin:16px 0;border-radius:12px}
-.script{background:#f1f3f4;padding:12px;border-radius:8px;line-height:1.6}
-button{padding:11px 16px;margin:6px 5px 6px 0;border:0;border-radius:7px;background:#1967d2;color:white;cursor:pointer}
-button:disabled{background:#aaa;cursor:not-allowed}
-.stop,.cancel{background:#c5221f}
-.delete{background:#5f6368}
-audio{width:100%;margin-top:10px}
-.status{font-size:14px;color:#555;margin-top:8px}
-#message{font-weight:bold;margin-top:15px;line-height:1.5}
-.submit{width:100%;padding:15px}
+body {
+  font-family: Arial, sans-serif;
+  background: #f4f6f9;
+  color: #202124;
+  margin: 0;
+  padding: 20px;
+}
+
+main {
+  max-width: 720px;
+  margin: auto;
+}
+
+.card {
+  background: white;
+  padding: 20px;
+  margin: 16px 0;
+  border-radius: 12px;
+}
+
+.script {
+  background: #f1f3f4;
+  padding: 12px;
+  border-radius: 8px;
+  line-height: 1.6;
+}
+
+button {
+  padding: 11px 16px;
+  margin: 6px 5px 6px 0;
+  border: 0;
+  border-radius: 7px;
+  background: #1967d2;
+  color: white;
+  cursor: pointer;
+}
+
+button:disabled {
+  background: #aaa;
+  cursor: not-allowed;
+}
+
+.stop, .cancel {
+  background: #c5221f;
+}
+
+.delete {
+  background: #5f6368;
+}
+
+audio {
+  width: 100%;
+  margin-top: 10px;
+}
+
+.status {
+  font-size: 14px;
+  color: #555;
+  margin-top: 8px;
+}
+
+#message {
+  font-weight: bold;
+  margin-top: 15px;
+  line-height: 1.5;
+}
+
+.submit {
+  width: 100%;
+  padding: 15px;
+}
 </style>
 </head>
+
 <body>
+
 <main>
+
 <h1>Voice Recording for Academic Research</h1>
-<p>Please provide three short voice recordings for an academic project on speaker comparison. Record in a quiet place and use the same device if possible.</p>
+
+<p>
+Please provide three short voice recordings for an academic
+project on speaker comparison. Record in a quiet place and
+use the same device if possible.
+</p>
 
 <div class="card">
 <h3>Participant Consent</h3>
-<p>Participation is voluntary. Your recordings will be used for academic research and stored in the research team's Google Drive. You will receive a participant ID instead of being asked for your name. Voice recordings can themselves identify a speaker. Do not mention passwords, OTPs, real bank details or confidential information.</p>
-<label><input type="checkbox" id="consent"> I have read this information and agree to participate.</label>
+
+<p>
+Participation is voluntary. Your recordings will be used for
+academic research and stored in the research team's Google Drive.
+You will receive a participant ID instead of being asked for
+your name. Voice recordings can themselves identify a speaker.
+Do not mention passwords, OTPs, real bank details or confidential
+information.
+</p>
+
+<label>
+<input type="checkbox" id="consent">
+I have read this information and agree to participate.
+</label>
 </div>
 
 <div class="card">
 <h3>Section 1 – Normal Voice</h3>
+
 <p>Speak naturally.</p>
-<div class="script">Hello, I am participating in an academic research project. Today, I am going to talk about my daily routine, college activities, and some of my interests.</div>
+
+<div class="script">
+Hello, I am participating in an academic research project.
+Today, I am going to talk about my daily routine, college
+activities, and some of my interests.
+</div>
+
 <button id="start0">Start Recording</button>
 <button id="stop0" class="stop" disabled>Stop</button>
 <button id="cancel0" class="cancel" disabled>Discard Current Take</button>
 <button id="delete0" class="delete" disabled>Delete Recording</button>
+
 <div id="status0" class="status">Not recorded yet.</div>
 <audio id="audio0" controls></audio>
 </div>
 
 <div class="card">
 <h3>Section 2 – Simulated Fraud-Call Speech</h3>
-<p>Read this as though you are making a formal telephone call. This is fictional; do not imitate a real bank or request real personal information.</p>
-<div class="script">Good morning. I am calling regarding a fictional issue with your bank account. Please listen carefully while I explain the situation. This is only a simulated conversation for an academic project.</div>
+
+<p>
+Read this as though you are making a formal telephone call.
+This is fictional; do not imitate a real bank or request real
+personal information.
+</p>
+
+<div class="script">
+Good morning. I am calling regarding a fictional issue with
+your bank account. Please listen carefully while I explain
+the situation. This is only a simulated conversation for an
+academic project.
+</div>
+
 <button id="start1">Start Recording</button>
 <button id="stop1" class="stop" disabled>Stop</button>
 <button id="cancel1" class="cancel" disabled>Discard Current Take</button>
 <button id="delete1" class="delete" disabled>Delete Recording</button>
+
 <div id="status1" class="status">Not recorded yet.</div>
 <audio id="audio1" controls></audio>
 </div>
 
 <div class="card">
 <h3>Section 3 – Different Speaking Style</h3>
-<p>Read the same text as Section 1 using a different natural speaking style, such as slower or more expressive speech.</p>
-<div class="script">Hello, I am participating in an academic research project. Today, I am going to talk about my daily routine, college activities, and some of my interests.</div>
+
+<p>
+Read the same text as Section 1 using a different natural
+speaking style, such as slower or more expressive speech.
+</p>
+
+<div class="script">
+Hello, I am participating in an academic research project.
+Today, I am going to talk about my daily routine, college
+activities, and some of my interests.
+</div>
+
 <button id="start2">Start Recording</button>
 <button id="stop2" class="stop" disabled>Stop</button>
 <button id="cancel2" class="cancel" disabled>Discard Current Take</button>
 <button id="delete2" class="delete" disabled>Delete Recording</button>
+
 <div id="status2" class="status">Not recorded yet.</div>
 <audio id="audio2" controls></audio>
 </div>
 
 <div class="card">
 <h3>Submit Recordings</h3>
-<p>Complete all three recordings and provide consent before submitting.</p>
-<button id="submit" class="submit" disabled>Submit All Recordings</button>
+
+<p>
+Complete all three recordings and provide consent before submitting.
+</p>
+
+<button id="submit" class="submit" disabled>
+Submit All Recordings
+</button>
+
 <div id="message"></div>
-<p><small>Maximum size: 1.5 MB per recording and 4 MB total.</small></p>
+
+<p>
+<small>Maximum size: 1.5 MB per recording and 4 MB total.</small>
+</p>
 </div>
+
 </main>
 
-<iframe name="uploadFrame" id="uploadFrame" style="display:none"></iframe>
-<form id="uploadForm" method="post" target="uploadFrame"
-action="https://script.google.com/macros/s/AKfycbwBjMiidbls_Kxz0EtEHlF4QE5EgStNlQAq5mU7sb_RpqCECWfSd6J_pbRfgKEVLldQ/exec">
-<input type="hidden" name="payload" id="payload">
+<iframe
+  name="uploadFrame"
+  id="uploadFrame"
+  style="display:none">
+</iframe>
+
+<form
+  id="uploadForm"
+  method="post"
+  target="uploadFrame"
+  action="https://script.google.com/macros/s/AKfycbwBjMiidbls_Kxz0EtEHlF4QE5EgStNlQAq5mU7sb_RpqCECWfSd6J_pbRfgKEVLldQ/exec">
+
+  <input type="hidden" name="payload" id="payload">
+
 </form>
 
 <script>
-const clips=[null,null,null];
-const audioUrls=[null,null,null];
 
-let recorder=null;
-let stream=null;
-let chunks=[];
-let active=null;
-let discardActive=false;
-let uploading=false;
+const clips = [null, null, null];
+const audioUrls = [null, null, null];
 
-const el=id=>document.getElementById(id);
+let recorder = null;
+let stream = null;
+let chunks = [];
+let active = null;
+let discardActive = false;
+let uploading = false;
 
-function refresh(){
- el("submit").disabled=!(
-  el("consent").checked &&
-  clips.every(Boolean) &&
-  !uploading &&
-  !(recorder && recorder.state==="recording")
- );
-}
+const el = id => document.getElementById(id);
 
-el("consent").addEventListener("change",refresh);
-
-function clearAudio(i){
- if(audioUrls[i]){
-  URL.revokeObjectURL(audioUrls[i]);
-  audioUrls[i]=null;
- }
- el("audio"+i).removeAttribute("src");
- el("audio"+i).load();
-}
-
-async function start(i){
- if(uploading)return;
-
- if(recorder && recorder.state==="recording"){
-  alert("Stop or discard the current recording first.");
-  return;
- }
-
- try{
-  stream=await navigator.mediaDevices.getUserMedia({audio:true});
-
-  let type="";
-  for(const t of [
-   "audio/webm;codecs=opus",
-   "audio/mp4",
-   "audio/webm",
-   "audio/ogg"
-  ]){
-   if(MediaRecorder.isTypeSupported(t)){
-    type=t;
-    break;
-   }
-  }
-
-  recorder=type
-   ? new MediaRecorder(stream,{mimeType:type})
-   : new MediaRecorder(stream);
-
-  active=i;
-  chunks=[];
-  discardActive=false;
-
-  recorder.ondataavailable=e=>{
-   if(e.data.size)chunks.push(e.data);
-  };
-
-  recorder.onstop=()=>{
-   const blob=new Blob(chunks,{
-    type:recorder.mimeType||"audio/webm"
-   });
-
-   if(discardActive){
-    el("status"+i).textContent=
-     clips[i]
-      ? "Current take discarded. Your previous recording is still available."
-      : "Recording discarded. You can record again.";
-   }else if(blob.size>1500000){
-    el("status"+i).textContent=
-     "New recording is too large. Your previous recording, if any, has been kept. Please record a shorter clip.";
-   }else if(blob.size===0){
-    el("status"+i).textContent=
-     "No audio was captured. Please record again.";
-   }else{
-    clips[i]=blob;
-    clearAudio(i);
-    audioUrls[i]=URL.createObjectURL(blob);
-    el("audio"+i).src=audioUrls[i];
-
-    el("status"+i).textContent=
-     "Recording completed. Preview it, delete it, or record again.";
-   }
-
-   if(stream){
-    stream.getTracks().forEach(t=>t.stop());
-    stream=null;
-   }
-
-   el("start"+i).disabled=false;
-   el("stop"+i).disabled=true;
-   el("cancel"+i).disabled=true;
-   el("delete"+i).disabled=!clips[i];
-
-   chunks=[];
-   active=null;
-   refresh();
-  };
-
-  recorder.start();
-
-  el("start"+i).disabled=true;
-  el("stop"+i).disabled=false;
-  el("cancel"+i).disabled=false;
-  el("delete"+i).disabled=true;
-
-  el("status"+i).textContent="Recording in progress...";
-
-  refresh();
-
- }catch(e){
-  alert("Microphone error: "+e.name+" – "+e.message);
-
-  if(stream){
-   stream.getTracks().forEach(t=>t.stop());
-   stream=null;
-  }
-
-  el("start"+i).disabled=false;
-  el("stop"+i).disabled=true;
-  el("cancel"+i).disabled=true;
-  el("delete"+i).disabled=!clips[i];
-
-  refresh();
- }
-}
-
-[0,1,2].forEach(i=>{
- el("start"+i).addEventListener("click",()=>start(i));
-
- el("stop"+i).addEventListener("click",()=>{
-  if(recorder && recorder.state==="recording" && active===i){
-   discardActive=false;
-   recorder.stop();
-  }
- });
-
- el("cancel"+i).addEventListener("click",()=>{
-  if(recorder && recorder.state==="recording" && active===i){
-   discardActive=true;
-   recorder.stop();
-  }
- });
-
- el("delete"+i).addEventListener("click",()=>{
-  if(uploading || (recorder && recorder.state==="recording"))return;
-
-  if(!clips[i])return;
-
-  if(!confirm("Are you sure you want to delete this recording?")){
-   return;
-  }
-
-  clips[i]=null;
-  clearAudio(i);
-
-  el("delete"+i).disabled=true;
-  el("status"+i).textContent=
-   "Recording deleted. You can record again.";
-
-  refresh();
- });
-});
-
-function toDataURL(blob){
- return new Promise((resolve,reject)=>{
-  const reader=new FileReader();
-
-  reader.onload=()=>resolve(reader.result);
-  reader.onerror=()=>reject(
-   new Error("Could not read recording.")
+function refresh() {
+  el("submit").disabled = !(
+    el("consent").checked &&
+    clips.every(Boolean) &&
+    !uploading &&
+    !(recorder && recorder.state === "recording")
   );
-
-  reader.readAsDataURL(blob);
- });
 }
 
-el("submit").addEventListener("click",async()=>{
- if(uploading)return;
+el("consent").addEventListener("change", refresh);
 
- if(recorder && recorder.state==="recording"){
-  alert("Stop the active recording first.");
-  return;
- }
+function clearAudio(i) {
+  if (audioUrls[i]) {
+    URL.revokeObjectURL(audioUrls[i]);
+    audioUrls[i] = null;
+  }
 
- if(!el("consent").checked || !clips.every(Boolean))return;
+  el("audio" + i).removeAttribute("src");
+  el("audio" + i).load();
+}
 
- const total=clips.reduce((n,b)=>n+b.size,0);
+async function start(i) {
 
- if(total>4000000){
-  alert("Combined recordings exceed 4 MB.");
-  return;
- }
+  if (uploading) return;
 
- uploading=true;
- refresh();
-
- el("message").textContent="Preparing recordings...";
-
- try{
-  const data=await Promise.all(clips.map(toDataURL));
-
-  el("payload").value=JSON.stringify({
-   consent:true,
-   recordings:data.map(dataUrl=>({dataUrl}))
-  });
-
-  el("message").textContent=
-   "Uploading. Please keep this page open...";
-
-  el("uploadForm").submit();
-
- }catch(e){
-  uploading=false;
-  el("message").textContent=e.message;
-  refresh();
- }
-});
-
-
-window.addEventListener("message", event => {
-  let host;
+  if (recorder && recorder.state === "recording") {
+    alert("Stop or discard the current recording first.");
+    return;
+  }
 
   try {
-    host = new URL(event.origin).hostname;
+
+    stream = await navigator.mediaDevices.getUserMedia({
+      audio: true
+    });
+
+    let type = "";
+
+    for (const t of [
+      "audio/webm;codecs=opus",
+      "audio/mp4",
+      "audio/webm",
+      "audio/ogg"
+    ]) {
+      if (MediaRecorder.isTypeSupported(t)) {
+        type = t;
+        break;
+      }
+    }
+
+    recorder = type
+      ? new MediaRecorder(stream, { mimeType: type })
+      : new MediaRecorder(stream);
+
+    active = i;
+    chunks = [];
+    discardActive = false;
+
+    recorder.ondataavailable = e => {
+      if (e.data.size) {
+        chunks.push(e.data);
+      }
+    };
+
+    recorder.onstop = () => {
+
+      const blob = new Blob(chunks, {
+        type: recorder.mimeType || "audio/webm"
+      });
+
+      if (discardActive) {
+
+        el("status" + i).textContent =
+          clips[i]
+            ? "Current take discarded. Your previous recording is still available."
+            : "Recording discarded. You can record again.";
+
+      } else if (blob.size > 1500000) {
+
+        el("status" + i).textContent =
+          "New recording is too large. Your previous recording, if any, has been kept. Please record a shorter clip.";
+
+      } else if (blob.size === 0) {
+
+        el("status" + i).textContent =
+          "No audio was captured. Please record again.";
+
+      } else {
+
+        clips[i] = blob;
+
+        clearAudio(i);
+
+        audioUrls[i] = URL.createObjectURL(blob);
+        el("audio" + i).src = audioUrls[i];
+
+        el("status" + i).textContent =
+          "Recording completed. Preview it, delete it, or record again.";
+      }
+
+      if (stream) {
+        stream.getTracks().forEach(t => t.stop());
+        stream = null;
+      }
+
+      el("start" + i).disabled = false;
+      el("stop" + i).disabled = true;
+      el("cancel" + i).disabled = true;
+      el("delete" + i).disabled = !clips[i];
+
+      chunks = [];
+      active = null;
+
+      refresh();
+    };
+
+    recorder.start();
+
+    el("start" + i).disabled = true;
+    el("stop" + i).disabled = false;
+    el("cancel" + i).disabled = false;
+    el("delete" + i).disabled = true;
+
+    el("status" + i).textContent = "Recording in progress...";
+
+    refresh();
+
   } catch (e) {
+
+    alert("Microphone error: " + e.name + " – " + e.message);
+
+    if (stream) {
+      stream.getTracks().forEach(t => t.stop());
+      stream = null;
+    }
+
+    el("start" + i).disabled = false;
+    el("stop" + i).disabled = true;
+    el("cancel" + i).disabled = true;
+    el("delete" + i).disabled = !clips[i];
+
+    refresh();
+  }
+}
+
+[0, 1, 2].forEach(i => {
+
+  el("start" + i).addEventListener("click", () => start(i));
+
+  el("stop" + i).addEventListener("click", () => {
+    if (
+      recorder &&
+      recorder.state === "recording" &&
+      active === i
+    ) {
+      discardActive = false;
+      recorder.stop();
+    }
+  });
+
+  el("cancel" + i).addEventListener("click", () => {
+    if (
+      recorder &&
+      recorder.state === "recording" &&
+      active === i
+    ) {
+      discardActive = true;
+      recorder.stop();
+    }
+  });
+
+  el("delete" + i).addEventListener("click", () => {
+
+    if (
+      uploading ||
+      (recorder && recorder.state === "recording")
+    ) return;
+
+    if (!clips[i]) return;
+
+    if (!confirm("Are you sure you want to delete this recording?")) {
+      return;
+    }
+
+    clips[i] = null;
+    clearAudio(i);
+
+    el("delete" + i).disabled = true;
+
+    el("status" + i).textContent =
+      "Recording deleted. You can record again.";
+
+    refresh();
+  });
+
+});
+
+function toDataURL(blob) {
+
+  return new Promise((resolve, reject) => {
+
+    const reader = new FileReader();
+
+    reader.onload = () => resolve(reader.result);
+
+    reader.onerror = () => reject(
+      new Error("Could not read recording.")
+    );
+
+    reader.readAsDataURL(blob);
+  });
+}
+
+el("submit").addEventListener("click", async () => {
+
+  if (uploading) return;
+
+  if (recorder && recorder.state === "recording") {
+    alert("Stop the active recording first.");
     return;
   }
 
-  if (
-    host !== "script.google.com" &&
-    !host.endsWith(".googleusercontent.com")
-  ) {
+  if (!el("consent").checked || !clips.every(Boolean)) {
     return;
   }
 
-  const d = event.data;
+  const total = clips.reduce((n, b) => n + b.size, 0);
 
-  if (!d || d.type !== "voice-upload-result") return;
+  if (total > 4000000) {
+    alert("Combined recordings exceed 4 MB.");
+    return;
+  }
+
+  uploading = true;
+  refresh();
+
+  el("message").textContent = "Preparing recordings...";
+
+  try {
+
+    const data = await Promise.all(clips.map(toDataURL));
+
+    el("payload").value = JSON.stringify({
+      consent: true,
+      recordings: data.map(dataUrl => ({ dataUrl }))
+    });
+
+    el("message").textContent =
+      "Uploading. Please keep this page open...";
+
+    console.log("Submitting recordings to Apps Script.");
+
+    el("uploadForm").submit();
+
+  } catch (e) {
+
+    uploading = false;
+
+    el("message").textContent =
+      "Upload preparation failed: " + e.message;
+
+    refresh();
+  }
+});
+
+// CORRECTED RESPONSE HANDLER
+
+window.addEventListener("message", event => {
+
+  console.log("UPLOAD RESPONSE:", {
+    origin: event.origin,
+    data: event.data
+  });
+
+  // Accept messages only from the upload iframe.
+  if (event.source !== el("uploadFrame").contentWindow) {
+    return;
+  }
+
+  let d = event.data;
+
+  // Support JSON-string responses as well as objects.
+  if (typeof d === "string") {
+    try {
+      d = JSON.parse(d);
+    } catch (e) {
+      console.error("Invalid upload response:", e);
+      return;
+    }
+  }
+
+  if (!d || d.type !== "voice-upload-result") {
+    return;
+  }
 
   uploading = false;
 
-  if (d.success) {
+  if (d.success === true) {
+
     el("message").textContent =
       "Submission successful! Your Participant ID is " +
       d.participantId + ". Thank you!";
@@ -344,14 +536,22 @@ window.addEventListener("message", event => {
       b.disabled = true;
     });
 
+    console.log("Upload completed successfully.");
+
   } else {
+
     el("message").textContent =
-      "Submission failed: " + d.error;
+      "Submission failed: " +
+      (d.error || "Unknown server error.");
 
     refresh();
+
+    console.error("Upload failed:", d.error);
   }
+
 });
 
 </script>
+
 </body>
 </html>
