@@ -312,42 +312,46 @@ el("submit").addEventListener("click",async()=>{
  }
 });
 
-window.addEventListener("message",event=>{
- let host;
 
- try{
-  host=new URL(event.origin).hostname;
- }catch(e){
-  return;
- }
+window.addEventListener("message", event => {
+  let host;
 
- if(
-  host!=="script.google.com" &&
-  !host.endsWith(".googleusercontent.com")
- )return;
+  try {
+    host = new URL(event.origin).hostname;
+  } catch (e) {
+    return;
+  }
 
- const d=event.data;
+  if (
+    host !== "script.google.com" &&
+    !host.endsWith(".googleusercontent.com")
+  ) {
+    return;
+  }
 
- if(!d || d.type!=="voice-upload-result")return;
+  const d = event.data;
 
- uploading=false;
+  if (!d || d.type !== "voice-upload-result") return;
 
- if(d.success){
-  el("message").textContent=
-   "Submission successful! Your Participant ID is "+
-   d.participantId+". Thank you!";
+  uploading = false;
 
-  document.querySelectorAll("button").forEach(b=>{
-   b.disabled=true;
-  });
+  if (d.success) {
+    el("message").textContent =
+      "Submission successful! Your Participant ID is " +
+      d.participantId + ". Thank you!";
 
- }else{
-  el("message").textContent=
-   "Submission failed: "+d.error;
+    document.querySelectorAll("button").forEach(b => {
+      b.disabled = true;
+    });
 
-  refresh();
- }
+  } else {
+    el("message").textContent =
+      "Submission failed: " + d.error;
+
+    refresh();
+  }
 });
+
 </script>
 </body>
 </html>
