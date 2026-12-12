@@ -190,7 +190,8 @@ Complete all three recordings and provide consent before submitting.
 Submit All Recordings
 </button>
 
-<div id="message"></div>
+<div id="message" role="status" aria-live="polite"></div>
+<button id="checkStatus" hidden>Check upload status</button>
 
 <p>
 <small>Maximum size: 1.5 MB per recording and 4 MB total.</small>
@@ -226,16 +227,21 @@ let chunks = [];
 let active = null;
 let discardActive = false;
 let uploading = false;
+let starting = false;
 
 const el = id => document.getElementById(id);
 
 function refresh() {
-  el("submit").disabled = !(
-    el("consent").checked &&
-    clips.every(Boolean) &&
-    !uploading &&
-    !(recorder && recorder.state === "recording")
-  );
+  const locked = uploading || submitted;
+  el("consent").disabled = locked;
+  for (let i = 0; i < 3; i++) {
+    const recording = active === i && recorder && recorder.state === "recording";
+    el("start" + i).disabled = locked || starting || active !== null;
+    el("stop" + i).disabled = locked || !recording;
+    el("cancel" + i).disabled = locked || !recording;
+    el("delete" + i).disabled = locked || starting || active !== null || !clips[i];
+  }
+  el("submit").disabled = locked || starting || active !== null || !el("consent").checked || !clips.every(Boolean);
 }
 
 el("consent").addEventListener("change", refresh);
@@ -252,13 +258,15 @@ function clearAudio(i) {
 
 async function start(i) {
 
-  if (uploading) return;
+  if (uploading || submitted || starting || active !== null) return;
 
   if (recorder && recorder.state === "recording") {
     alert("Stop or discard the current recording first.");
     return;
   }
 
+  starting = true;
+  refresh();
   try {
 
     stream = await navigator.mediaDevices.getUserMedia({
@@ -346,6 +354,7 @@ async function start(i) {
     };
 
     recorder.start();
+    starting = false;
 
     el("start" + i).disabled = true;
     el("stop" + i).disabled = false;
@@ -358,6 +367,8 @@ async function start(i) {
 
   } catch (e) {
 
+    starting = false;
+    active = null;
     alert("Microphone error: " + e.name + " – " + e.message);
 
     if (stream) {
@@ -403,7 +414,7 @@ async function start(i) {
   el("delete" + i).addEventListener("click", () => {
 
     if (
-      uploading ||
+      uploading || submitted || starting || active !== null ||
       (recorder && recorder.state === "recording")
     ) return;
 
@@ -442,116 +453,99 @@ function toDataURL(blob) {
   });
 }
 
+let submitted = false;
+let pendingId = null;
+let pollGeneration = 0;
+
+function checkStatus(id) {
+  const generation = ++pollGeneration;
+  const deadline = Date.now() + 120000;
+  function poll() {
+    if (generation !== pollGeneration) return;
+    if (Date.now() >= deadline) {
+      el("message").textContent = "Confirmation unavailable. Your recordings may already be saved. Do not submit again. Use Check upload status or contact the research team.";
+      el("checkStatus").hidden = false;
+      return;
+    }
+    const callback = "voiceStatus_" + crypto.randomUUID().replace(/-/g, "");
+    const script = document.createElement("script");
+    let finished = false;
+    let timer;
+    function finish(result) {
+      if (finished) return;
+      finished = true;
+      clearTimeout(timer);
+      script.remove();
+      delete window[callback];
+      if (generation !== pollGeneration) return;
+      if (result && result.state === "success" && /^S\d+$/.test(result.participantId)) {
+        submitted = true;
+        uploading = false;
+        pendingId = null;
+        el("payload").value = "";
+        el("message").textContent = "Submission successful! Your Participant ID is " + result.participantId + ". Thank you!";
+        el("message").style.color = "#137333";
+        el("checkStatus").hidden = true;
+        refresh();
+      } else if (result && (result.state === "error" || result.state === "expired")) {
+        el("message").textContent = "Upload could not be confirmed: " + (result.error || "Status expired.") + " Contact the research team before submitting again.";
+        el("checkStatus").hidden = false;
+      } else {
+        setTimeout(poll, 2000);
+      }
+    }
+    window[callback] = finish;
+    const url = new URL(el("uploadForm").action);
+    url.searchParams.set("action", "status");
+    url.searchParams.set("submissionId", id);
+    url.searchParams.set("callback", callback);
+    url.searchParams.set("_", String(Date.now()));
+    script.src = url.href;
+    script.onerror = () => finish(null);
+    script.onload = () => finish(null);
+    timer = setTimeout(() => finish(null), 15000);
+    document.head.appendChild(script);
+  }
+  el("checkStatus").hidden = true;
+  poll();
+}
+
+el("checkStatus").addEventListener("click", () => {
+  if (pendingId) {
+    el("message").textContent = "Checking upload status...";
+    checkStatus(pendingId);
+  }
+});
+
 el("submit").addEventListener("click", async () => {
-
-  if (uploading) return;
-
-  if (recorder && recorder.state === "recording") {
-    alert("Stop the active recording first.");
-    return;
-  }
-
-  if (!el("consent").checked || !clips.every(Boolean)) {
-    return;
-  }
-
-  const total = clips.reduce((n, b) => n + b.size, 0);
-
-  if (total > 4000000) {
+  if (uploading || submitted || active !== null || starting) return;
+  if (!el("consent").checked || !clips.every(Boolean)) return;
+  if (clips.reduce((n, b) => n + b.size, 0) > 4000000) {
     alert("Combined recordings exceed 4 MB.");
     return;
   }
-
   uploading = true;
   refresh();
-
   el("message").textContent = "Preparing recordings...";
-
   try {
-
     const data = await Promise.all(clips.map(toDataURL));
-
+    pendingId = crypto.randomUUID();
     el("payload").value = JSON.stringify({
+      submissionId: pendingId,
       consent: true,
       recordings: data.map(dataUrl => ({ dataUrl }))
     });
-
-    el("message").textContent =
-      "Uploading. Please keep this page open...";
-
-    console.log("Submitting recordings to Apps Script.");
-
+    el("message").textContent = "Uploading. Please keep this page open...";
     el("uploadForm").submit();
-
   } catch (e) {
-
+    pendingId = null;
     uploading = false;
-
-    el("message").textContent =
-      "Upload preparation failed: " + e.message;
-
+    el("message").textContent = "Upload preparation failed: " + e.message;
     refresh();
-  }
-});
-
-// CORRECTED RESPONSE HANDLER
-
-window.addEventListener("message", event => {
-
-  console.log("UPLOAD RESPONSE:", {
-    origin: event.origin,
-    data: event.data
-  });
-
-  // Accept messages only from the upload iframe.
-  if (event.source !== el("uploadFrame").contentWindow) {
     return;
   }
-
-  let d = event.data;
-
-  // Support JSON-string responses as well as objects.
-  if (typeof d === "string") {
-    try {
-      d = JSON.parse(d);
-    } catch (e) {
-      console.error("Invalid upload response:", e);
-      return;
-    }
-  }
-
-  if (!d || d.type !== "voice-upload-result") {
-    return;
-  }
-
-  uploading = false;
-
-  if (d.success === true) {
-
-    el("message").textContent =
-      "Submission successful! Your Participant ID is " +
-      d.participantId + ". Thank you!";
-
-    document.querySelectorAll("button").forEach(b => {
-      b.disabled = true;
-    });
-
-    console.log("Upload completed successfully.");
-
-  } else {
-
-    el("message").textContent =
-      "Submission failed: " +
-      (d.error || "Unknown server error.");
-
-    refresh();
-
-    console.error("Upload failed:", d.error);
-  }
-
+  checkStatus(pendingId);
 });
-
 </script>
-
 </body>
 </html>
