@@ -78,6 +78,11 @@ audio {
   width: 100%;
   padding: 15px;
 }
+#uploadProgress { margin-top: 16px; }
+#uploadProgress[hidden] { display: none; }
+.progress-heading { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; margin-bottom: 8px; }
+#progressTrack { height: 12px; background: #e5e7eb; border-radius: 8px; overflow: hidden; }
+#progressFill { width: 0%; height: 100%; background: #1967d2; transition: width .4s ease, background .3s ease; }
 </style>
 </head>
 
@@ -190,6 +195,10 @@ Complete all three recordings and provide consent before submitting.
 Submit All Recordings
 </button>
 
+<div id="uploadProgress" hidden>
+  <div class="progress-heading"><span id="progressLabel">Preparing recordings...</span><span id="progressPercent">10% (estimated)</span></div>
+  <div id="progressTrack" role="progressbar" aria-label="Estimated submission progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="progressFill"></div></div>
+</div>
 <div id="message" role="status" aria-live="polite"></div>
 <button id="checkStatus" hidden>Check upload status</button>
 
@@ -546,6 +555,42 @@ el("submit").addEventListener("click", async () => {
   }
   checkStatus(pendingId);
 });
+// Visual progress only. Observe the existing upload status messages.
+(() => {
+  let percent = 0;
+  let timer = null;
+  function paint(value, label, color, estimated = true) {
+    percent = value;
+    el("uploadProgress").hidden = false;
+    el("progressFill").style.width = value + "%";
+    el("progressFill").style.background = color;
+    el("progressLabel").textContent = label;
+    el("progressPercent").textContent = value + "%" + (estimated ? " (estimated)" : "");
+    el("progressTrack").setAttribute("aria-valuenow", String(value));
+  }
+  function update() {
+    const message = el("message").textContent;
+    clearInterval(timer);
+    timer = null;
+    if (message.startsWith("Preparing recordings")) {
+      paint(10, "Preparing recordings...", "#1967d2");
+    } else if (message.startsWith("Uploading.") || message.startsWith("Checking upload status")) {
+      paint(Math.max(35, percent), "Uploading / awaiting confirmation...", "#1967d2");
+      timer = setInterval(() => {
+        const next = Math.min(95, percent + Math.max(1, Math.ceil((95 - percent) / 12)));
+        paint(next, next >= 90 ? "Waiting for server confirmation..." : "Uploading / awaiting confirmation...", "#1967d2");
+        if (next >= 95) clearInterval(timer);
+      }, 1000);
+    } else if (message.startsWith("Submission successful!")) {
+      paint(100, "Upload completed", "#16a34a", false);
+    } else if (message.startsWith("Confirmation unavailable") || message.startsWith("Upload could not be confirmed")) {
+      paint(percent, "Confirmation unavailable", "#b7791f");
+    } else if (message.startsWith("Upload preparation failed")) {
+      paint(0, "Preparation failed", "#c5221f", false);
+    }
+  }
+  new MutationObserver(update).observe(el("message"), {childList: true, characterData: true, subtree: true});
+})();
 </script>
 </body>
 </html>
