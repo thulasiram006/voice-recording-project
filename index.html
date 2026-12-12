@@ -1,0 +1,179 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voice Recording – Academic Research</title>
+<style>
+body{font-family:Arial;background:#f4f6f9;color:#202124;margin:0;padding:20px}
+main{max-width:720px;margin:auto}
+.card{background:white;padding:20px;margin:16px 0;border-radius:12px}
+.script{background:#f1f3f4;padding:12px;border-radius:8px;line-height:1.6}
+button{padding:11px 16px;margin:6px 5px 6px 0;border:0;border-radius:7px;background:#1967d2;color:white;cursor:pointer}
+button:disabled{background:#aaa}
+.stop{background:#c5221f}
+audio{width:100%;margin-top:10px}
+.status{font-size:14px;color:#555;margin-top:8px}
+#message{font-weight:bold;margin-top:15px;line-height:1.5}
+.submit{width:100%;padding:15px}
+</style>
+</head>
+<body>
+<main>
+<h1>Voice Recording for Academic Research</h1>
+<p>Please provide three short voice recordings for an academic project on speaker comparison. Record in a quiet place and use the same device if possible.</p>
+
+<div class="card">
+<h3>Participant Consent</h3>
+<p>Participation is voluntary. Your recordings will be used for academic research and stored in the research team's Google Drive. You will receive a participant ID instead of being asked for your name. Voice recordings can themselves identify a speaker. Do not mention passwords, OTPs, real bank details or confidential information.</p>
+<label><input type="checkbox" id="consent"> I have read this information and agree to participate.</label>
+</div>
+
+<div class="card">
+<h3>Section 1 – Normal Voice</h3>
+<p>Speak naturally.</p>
+<div class="script">Hello, I am participating in an academic research project. Today, I am going to talk about my daily routine, college activities, and some of my interests.</div>
+<button id="start0">Start Recording</button><button id="stop0" class="stop" disabled>Stop</button>
+<div id="status0" class="status">Not recorded yet.</div><audio id="audio0" controls></audio>
+</div>
+
+<div class="card">
+<h3>Section 2 – Simulated Fraud-Call Speech</h3>
+<p>Read this as though you are making a formal telephone call. This is fictional; do not imitate a real bank or request real personal information.</p>
+<div class="script">Good morning. I am calling regarding a fictional issue with your bank account. Please listen carefully while I explain the situation. This is only a simulated conversation for an academic project.</div>
+<button id="start1">Start Recording</button><button id="stop1" class="stop" disabled>Stop</button>
+<div id="status1" class="status">Not recorded yet.</div><audio id="audio1" controls></audio>
+</div>
+
+<div class="card">
+<h3>Section 3 – Different Speaking Style</h3>
+<p>Read the same text as Section 1 using a different natural speaking style, such as slower or more expressive speech.</p>
+<div class="script">Hello, I am participating in an academic research project. Today, I am going to talk about my daily routine, college activities, and some of my interests.</div>
+<button id="start2">Start Recording</button><button id="stop2" class="stop" disabled>Stop</button>
+<div id="status2" class="status">Not recorded yet.</div><audio id="audio2" controls></audio>
+</div>
+
+<div class="card">
+<h3>Submit Recordings</h3>
+<p>Complete all three recordings and provide consent before submitting.</p>
+<button id="submit" class="submit" disabled>Submit All Recordings</button>
+<div id="message"></div>
+<p><small>Maximum size: 1.5 MB per recording and 4 MB total.</small></p>
+</div>
+</main>
+
+<iframe name="uploadFrame" id="uploadFrame" style="display:none"></iframe>
+<form id="uploadForm" method="post" target="uploadFrame"
+action="https://script.google.com/macros/s/AKfycbwBjMiidbls_Kxz0EtEHlF4QE5EgStNlQAq5mU7sb_RpqCECWfSd6J_pbRfgKEVLldQ/exec">
+<input type="hidden" name="payload" id="payload">
+</form>
+
+<script>
+const clips=[null,null,null];
+let recorder=null,stream=null,chunks=[],active=null;
+
+const el=id=>document.getElementById(id);
+
+function refresh(){
+ el("submit").disabled=!(el("consent").checked&&clips.every(Boolean));
+}
+el("consent").addEventListener("change",refresh);
+
+async function start(i){
+ if(recorder&&recorder.state==="recording"){
+  alert("Stop the current recording first.");return;
+ }
+ try{
+  stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  let type="";
+  for(const t of ["audio/webm;codecs=opus","audio/mp4","audio/webm","audio/ogg"]){
+   if(MediaRecorder.isTypeSupported(t)){type=t;break;}
+  }
+  recorder=type?new MediaRecorder(stream,{mimeType:type}):new MediaRecorder(stream);
+  active=i;chunks=[];
+  recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
+  recorder.onstop=()=>{
+   const blob=new Blob(chunks,{type:recorder.mimeType||"audio/webm"});
+   if(blob.size>1500000){
+    clips[i]=null;
+    el("status"+i).textContent="File too large. Please record a shorter clip.";
+    el("audio"+i).removeAttribute("src");
+   }else{
+    clips[i]=blob;
+    el("audio"+i).src=URL.createObjectURL(blob);
+    el("status"+i).textContent="Recording completed. Preview or record again.";
+   }
+   stream.getTracks().forEach(t=>t.stop());stream=null;
+   el("start"+i).disabled=false;el("stop"+i).disabled=true;
+   refresh();
+  };
+  recorder.start();
+  el("start"+i).disabled=true;el("stop"+i).disabled=false;
+  el("status"+i).textContent="Recording in progress...";
+ }catch(e){
+  alert("Microphone error: "+e.name+" – "+e.message);
+  if(stream)stream.getTracks().forEach(t=>t.stop());
+  stream=null;
+ }
+}
+
+[0,1,2].forEach(i=>{
+ el("start"+i).addEventListener("click",()=>start(i));
+ el("stop"+i).addEventListener("click",()=>{
+  if(recorder&&recorder.state==="recording")recorder.stop();
+ });
+});
+
+function toDataURL(blob){
+ return new Promise((resolve,reject)=>{
+  const reader=new FileReader();
+  reader.onload=()=>resolve(reader.result);
+  reader.onerror=()=>reject(new Error("Could not read recording."));
+  reader.readAsDataURL(blob);
+ });
+}
+
+el("submit").addEventListener("click",async()=>{
+ if(recorder&&recorder.state==="recording"){
+  alert("Stop the active recording first.");return;
+ }
+ if(!el("consent").checked||!clips.every(Boolean))return;
+
+ const total=clips.reduce((n,b)=>n+b.size,0);
+ if(total>4000000){alert("Combined recordings exceed 4 MB.");return;}
+
+ el("submit").disabled=true;
+ el("message").textContent="Preparing recordings...";
+
+ try{
+  const data=await Promise.all(clips.map(toDataURL));
+  el("payload").value=JSON.stringify({
+   consent:true,
+   recordings:data.map(dataUrl=>({dataUrl}))
+  });
+  el("message").textContent="Uploading. Please keep this page open...";
+  el("uploadForm").submit();
+ }catch(e){
+  el("message").textContent=e.message;refresh();
+ }
+});
+
+window.addEventListener("message",event=>{
+ const host=new URL(event.origin).hostname;
+ if(host!=="script.google.com"&&!host.endsWith(".googleusercontent.com"))return;
+
+ const d=event.data;
+ if(!d||d.type!=="voice-upload-result")return;
+
+ if(d.success){
+  el("message").textContent="Submission successful! Your Participant ID is "+d.participantId+". Thank you!";
+  document.querySelectorAll("button").forEach(b=>b.disabled=true);
+ }else{
+  el("message").textContent="Submission failed: "+d.error;
+  refresh();
+ }
+});
+</script>
+</body>
+</html>
